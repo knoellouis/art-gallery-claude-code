@@ -14,16 +14,16 @@ Add the scripts `test:run`, `coverage`, `lint`, `format` and `format:check` (Vit
 
 Most criteria are about tooling, not app behaviour. One Vitest smoke test proves the test scripts really run a test; the rest are checked by running the command and reporting its output.
 
-| # | Criterion | Proof |
-|---|-----------|-------|
-| 1 | `CLAUDE.md` has Stack, Commands, Conventions, Off limits | Not a Vitest test. `grep -cE '^## (Stack\|Commands\|Conventions\|Off limits)$' CLAUDE.md` prints `4` |
-| 2 | Off limits has the four required rules | Not a Vitest test. Read the Off limits section and confirm: never `npm test` (watch mode); never change a test to make it pass; never lower a threshold or disable a rule to make a check green; only do what the current issue asks |
-| 3 | `npm run test:run` runs all tests once | `src/App.test.tsx` → `it("renders the Art Gallery heading")`. Watch it fail first (red), then `npm run test:run` reports 1 passed and exits without staying in watch mode |
-| 4 | `npm run coverage` writes `coverage/lcov.info` | Same test runs under `npm run coverage`; then `test -s coverage/lcov.info` and it lists `src/App.tsx` |
-| 5 | `npm run lint` checks the code with ESLint | `npm run lint` exits 0 on the repo; a temporary file with an unused variable makes it exit 1; the temporary file is then deleted |
-| 6 | `npm run format` / `format:check` with Prettier | `npm run format`, then `npm run format:check` exits 0 |
-| 7 | `coverage/` is in `.gitignore` | `git check-ignore coverage/lcov.info` prints the path |
-| 8 | All scripts run without errors | `npm run check && npm run lint && npm run test:run && npm run coverage && npm run format:check && npm run build` exits 0 |
+| #   | Criterion                                                | Proof                                                                                                                                                                                                                                |
+| --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `CLAUDE.md` has Stack, Commands, Conventions, Off limits | Not a Vitest test. `grep -cE '^## (Stack\|Commands\|Conventions\|Off limits)$' CLAUDE.md` prints `4`                                                                                                                                 |
+| 2   | Off limits has the four required rules                   | Not a Vitest test. Read the Off limits section and confirm: never `npm test` (watch mode); never change a test to make it pass; never lower a threshold or disable a rule to make a check green; only do what the current issue asks |
+| 3   | `npm run test:run` runs all tests once                   | `src/App.test.tsx` → `it("renders the Art Gallery heading")`. Watch it fail first (red), then `npm run test:run` reports 1 passed and exits without staying in watch mode                                                            |
+| 4   | `npm run coverage` writes `coverage/lcov.info`           | Same test runs under `npm run coverage`; then `test -s coverage/lcov.info` and it lists `src/App.tsx`                                                                                                                                |
+| 5   | `npm run lint` checks the code with ESLint               | `npm run lint` exits 0 on the repo; a temporary file with an unused variable makes it exit 1; the temporary file is then deleted                                                                                                     |
+| 6   | `npm run format` / `format:check` with Prettier          | `npm run format`, then `npm run format:check` exits 0                                                                                                                                                                                |
+| 7   | `coverage/` is in `.gitignore`                           | `git check-ignore coverage/lcov.info` prints the path                                                                                                                                                                                |
+| 8   | All scripts run without errors                           | `npm run check && npm run lint && npm run test:run && npm run coverage && npm run format:check && npm run build` exits 0                                                                                                             |
 
 ## 3. Files to change
 
