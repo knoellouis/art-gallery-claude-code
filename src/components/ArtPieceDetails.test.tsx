@@ -100,4 +100,15 @@ describe("ArtPieceDetails", () => {
     await user.click(screen.getByRole("button", { name: "Add comment" }));
     expect(onSubmitComment).toHaveBeenCalledWith("So calm.");
   });
+
+  it("shows the color palette of the art piece", () => {
+    renderDetails();
+
+    const palette = screen.getByRole("region", { name: "Color palette" });
+    piece.colors.forEach((color) => {
+      expect(
+        within(palette).getByRole("listitem", { name: color })
+      ).toBeInTheDocument();
+    });
+  });
 });

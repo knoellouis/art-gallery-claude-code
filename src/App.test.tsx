@@ -181,7 +181,9 @@ describe("App", () => {
     );
 
     expect(await screen.findByText("1565")).toBeInTheDocument();
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
+    ).not.toBeInTheDocument();
   });
 
   it("shows the gallery after clicking back on the details page", async () => {
@@ -320,6 +322,19 @@ describe("App", () => {
     expect(
       within(item).getByRole("button", { name: "Favorite" })
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the color palette on the details page", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces/the-harvesters");
+
+    const palette = await screen.findByRole("region", {
+      name: "Color palette",
+    });
+    const swatches = within(palette).getAllByRole("listitem");
+    expect(swatches.map((swatch) => swatch.getAttribute("aria-label"))).toEqual(
+      artPieces[1].colors
+    );
   });
 
   describe("comments", () => {
