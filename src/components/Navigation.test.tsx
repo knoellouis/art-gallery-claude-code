@@ -48,4 +48,27 @@ describe("Navigation", () => {
     expect(spotlight).not.toHaveClass("active");
     expect(spotlight).not.toHaveAttribute("aria-current");
   });
+
+  it("shows a Favorites link to /favorites", () => {
+    renderNavigation();
+    expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+      "href",
+      "/favorites"
+    );
+  });
+
+  it("highlights only the Favorites link on /favorites", () => {
+    renderNavigation("/favorites");
+
+    expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(screen.getByRole("link", { name: "Favorites" })).toHaveClass(
+      "active"
+    );
+    for (const name of ["Spotlight", "Gallery"]) {
+      expect(screen.getByRole("link", { name })).not.toHaveClass("active");
+    }
+  });
 });
