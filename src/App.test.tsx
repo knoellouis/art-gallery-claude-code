@@ -51,6 +51,17 @@ async function findFavoriteButtonInGallery(title: string) {
   return within(item).getByRole("button", { name: "Favorite" });
 }
 
+async function markAsFavoriteAndOpenFavorites(
+  user: ReturnType<typeof userEvent.setup>,
+  title: string
+) {
+  stubFetch(Response.json(artPieces));
+  renderApp("/art-pieces");
+
+  await user.click(await findFavoriteButtonInGallery(title));
+  await user.click(screen.getByRole("link", { name: "Favorites" }));
+}
+
 describe("App", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -243,6 +254,70 @@ describe("App", () => {
 
     await user.click(button);
     expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("shows the Favorites page on /favorites", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/favorites");
+
+    expect(await screen.findByRole("list")).toBeInTheDocument();
+    expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  });
+
+  it("shows the Favorites page after clicking Favorites", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(await screen.findByRole("list")).toBeInTheDocument();
+    expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  });
+
+  it("shows only the favorite art pieces on the Favorites page", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    const items = within(await screen.findByRole("list")).getAllByRole(
+      "listitem"
+    );
+    expect(items).toHaveLength(1);
+    expect(
+      within(items[0]).getByRole("heading", { name: "The Harvesters" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the image, title and artist of each favorite", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    const item = within(await screen.findByRole("list")).getByRole("listitem");
+    expect(
+      within(item).getByRole("img", {
+        name: "The Harvesters by Pieter Bruegel the Elder",
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(item).getByRole("heading", { name: "The Harvesters" })
+    ).toBeInTheDocument();
+    expect(
+      within(item).getByText("Pieter Bruegel the Elder")
+    ).toBeInTheDocument();
+  });
+
+  it("shows an active favorite button for each favorite", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    const item = within(await screen.findByRole("list")).getByRole("listitem");
+    expect(
+      within(item).getByRole("button", { name: "Favorite" })
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it.each(["/", "/art-pieces", "/does-not-exist"])(
