@@ -15,6 +15,18 @@ function parseSvg(path: string) {
   return new DOMParser().parseFromString(source, "image/svg+xml");
 }
 
+// Every icon file in public/. Without eager, the glob only lists the paths
+// and loads nothing, so binary files (ICO, PNG) are fine here.
+const publicIconPaths = Object.keys(
+  import.meta.glob("../public/*.{svg,ico,png}")
+);
+
+function expectInPublic(href: string) {
+  expect(publicIconPaths, `${href} exists in public/`).toContain(
+    `../public${href}`
+  );
+}
+
 // Elements from DOMParser have no window, which jest-dom's matchers need,
 // so the tests compare the href value directly.
 function findHeadLinkHref(selector: string) {
@@ -40,11 +52,14 @@ describe("favicon", () => {
     expect(findHeadLinkHref('link[rel="icon"][sizes="32x32"]')).toBe(
       "/favicon.ico"
     );
+    expectInPublic("/favicon.svg");
+    expectInPublic("/favicon.ico");
   });
 
   it("links an Apple touch icon", () => {
     expect(findHeadLinkHref('link[rel="apple-touch-icon"]')).toBe(
       "/apple-touch-icon.png"
     );
+    expectInPublic("/apple-touch-icon.png");
   });
 });
