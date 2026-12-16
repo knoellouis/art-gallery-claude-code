@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 import ArtPieceList from "./components/ArtPieceList";
+import Navigation from "./components/Navigation";
 import SpotlightPage from "./components/SpotlightPage";
 import { fetcher } from "./fetcher";
 import type { ArtPiece } from "./types";
@@ -26,22 +27,26 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>Art Gallery</h1>
-      <Routes>
-        <Route
-          path="/"
-          element={renderWithArtPieces((pieces) => (
-            <SpotlightPage pieces={pieces} />
-          ))}
-        />
-        <Route
-          path="/art-pieces"
-          element={renderWithArtPieces((pieces) => (
-            <ArtPieceList pieces={pieces} />
-          ))}
-        />
-      </Routes>
-    </main>
+    <>
+      <main>
+        <h1>Art Gallery</h1>
+        <Routes>
+          <Route
+            path="/"
+            element={renderWithArtPieces((pieces) => (
+              <SpotlightPage pieces={pieces} />
+            ))}
+          />
+          <Route
+            path="/art-pieces"
+            element={renderWithArtPieces((pieces) => (
+              <ArtPieceList pieces={pieces} />
+            ))}
+          />
+          <Route path="*" element={<p>Page not found</p>} />
+        </Routes>
+      </main>
+      <Navigation />
+    </>
   );
 }

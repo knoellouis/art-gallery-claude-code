@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { SWRConfig } from "swr";
 import App from "./App";
@@ -94,4 +95,53 @@ describe("App", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
+
+  it("shows the Gallery page after clicking Gallery", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/");
+
+    await user.click(screen.getByRole("link", { name: "Gallery" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Wheat Field with Cypresses" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "The Harvesters" })
+    ).toBeInTheDocument();
+  });
+
+  it("shows the Spotlight page after clicking Spotlight", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+    await screen.findByRole("list");
+
+    await user.click(screen.getByRole("link", { name: "Spotlight" }));
+
+    expect(
+      await screen.findByRole("img", {
+        name: "Wheat Field with Cypresses by Vincent van Gogh",
+      })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("shows Page not found on an unknown URL", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/does-not-exist");
+
+    expect(screen.getByText("Page not found")).toBeInTheDocument();
+  });
+
+  it.each(["/", "/art-pieces", "/does-not-exist"])(
+    "shows the navigation once on every page (%s)",
+    (path) => {
+      stubFetch(new Promise<Response>(() => {}));
+      renderApp(path);
+
+      expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    }
+  );
 });
