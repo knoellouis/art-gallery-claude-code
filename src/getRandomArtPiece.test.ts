@@ -7,6 +7,8 @@ function artPiece(slug: string): ArtPiece {
     artist: `Artist of ${slug}`,
     name: `Title of ${slug}`,
     imageSource: `https://example.com/${slug}.jpg`,
+    year: "2000",
+    genre: `Genre of ${slug}`,
   };
 }
 
