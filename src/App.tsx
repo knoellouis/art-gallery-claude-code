@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 import ArtPieceList from "./components/ArtPieceList";
+import SpotlightPage from "./components/SpotlightPage";
 import { fetcher } from "./fetcher";
 import type { ArtPiece } from "./types";
 import "./styles.css";
@@ -13,20 +15,32 @@ export default function App() {
     fetcher
   );
 
-  let gallery;
-  if (error) {
-    gallery = <p>Could not load the art pieces.</p>;
-  } else if (artPieces) {
-    gallery = <ArtPieceList pieces={artPieces} />;
-  } else {
-    gallery = <p>Loading art pieces…</p>;
+  function renderWithArtPieces(page: (pieces: ArtPiece[]) => ReactNode) {
+    if (error) {
+      return <p>Could not load the art pieces.</p>;
+    }
+    if (!artPieces) {
+      return <p>Loading art pieces…</p>;
+    }
+    return page(artPieces);
   }
 
   return (
     <main>
       <h1>Art Gallery</h1>
       <Routes>
-        <Route path="/art-pieces" element={gallery} />
+        <Route
+          path="/"
+          element={renderWithArtPieces((pieces) => (
+            <SpotlightPage pieces={pieces} />
+          ))}
+        />
+        <Route
+          path="/art-pieces"
+          element={renderWithArtPieces((pieces) => (
+            <ArtPieceList pieces={pieces} />
+          ))}
+        />
       </Routes>
     </main>
   );

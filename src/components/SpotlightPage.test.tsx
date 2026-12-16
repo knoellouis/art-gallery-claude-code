@@ -1,0 +1,57 @@
+import { render, screen } from "@testing-library/react";
+import SpotlightPage from "./SpotlightPage";
+import type { ArtPiece } from "../types";
+
+const artPieces: ArtPiece[] = [
+  {
+    slug: "wheat-field-with-cypresses",
+    artist: "Vincent van Gogh",
+    name: "Wheat Field with Cypresses",
+    imageSource:
+      "https://example-apis.vercel.app/assets/art/wheat-field-with-cypresses.jpg",
+  },
+  {
+    slug: "the-harvesters",
+    artist: "Pieter Bruegel the Elder",
+    name: "The Harvesters",
+    imageSource:
+      "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
+  },
+];
+
+describe("SpotlightPage", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the image of the selected art piece", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    render(<SpotlightPage pieces={artPieces} />);
+
+    expect(
+      screen.getByRole("img", {
+        name: "The Harvesters by Pieter Bruegel the Elder",
+      })
+    ).toHaveAttribute("src", artPieces[1].imageSource);
+  });
+
+  it("shows the artist's name of the selected art piece", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    render(<SpotlightPage pieces={artPieces} />);
+
+    expect(screen.getByText("Pieter Bruegel the Elder")).toBeInTheDocument();
+  });
+
+  it("keeps the same art piece when it re-renders", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    const { rerender } = render(<SpotlightPage pieces={artPieces} />);
+
+    random.mockReturnValue(0.99);
+    rerender(<SpotlightPage pieces={artPieces} />);
+
+    expect(screen.getByText("Vincent van Gogh")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Pieter Bruegel the Elder")
+    ).not.toBeInTheDocument();
+  });
+});
