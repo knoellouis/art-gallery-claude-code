@@ -467,4 +467,52 @@ describe("App", () => {
       expect(screen.getAllByRole("navigation")).toHaveLength(1);
     }
   );
+
+  it("shows the site name and the navigation in the header", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/");
+
+    const header = screen.getByRole("banner");
+    expect(
+      within(header).getByRole("heading", { name: "Art Gallery" })
+    ).toBeInTheDocument();
+    expect(within(header).getByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("announces loading as a status", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/art-pieces");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading art pieces…");
+  });
+
+  it("announces a loading error as an alert with a hint", async () => {
+    stubFetch(new Response(null, { status: 500 }));
+    renderApp("/art-pieces");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Could not load the art pieces.");
+    expect(alert).toHaveTextContent(
+      "Check your connection and reload the page."
+    );
+  });
+
+  it("links to the gallery from Page not found", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/does-not-exist");
+
+    expect(
+      screen.getByRole("link", { name: "Go to the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
+
+  it("explains how to add favorites when there are none", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/favorites");
+
+    expect(await screen.findByText("No favorites yet")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Browse the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
 });

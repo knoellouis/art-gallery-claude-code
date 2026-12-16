@@ -122,4 +122,11 @@ describe("ArtPieceDetailsPage", () => {
     await user.click(screen.getByRole("button", { name: "Add comment" }));
     expect(onAddComment).toHaveBeenCalledWith("the-harvesters", "So calm.");
   });
+
+  it("links back to the gallery for an unknown slug", () => {
+    renderPage("/art-pieces/does-not-exist");
+    expect(
+      screen.getByRole("link", { name: "Back to the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
 });
