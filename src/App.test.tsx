@@ -533,4 +533,24 @@ describe("App", () => {
       screen.getByRole("heading", { level: 2, name: "Page not found" })
     ).toBeInTheDocument();
   });
+
+  it("titles the Gallery page and counts its artworks", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Gallery" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("2 artworks")).toBeInTheDocument();
+  });
+
+  it("titles the Favorites page and counts the favorites", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Favorites" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 artwork")).toBeInTheDocument();
+  });
 });
