@@ -11,6 +11,7 @@ const piece: ArtPiece = {
   imageSource: "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
   year: "1565",
   genre: "Northern Renaissance",
+  colors: ["#5C5531", "#C2A457", "#8A7A49", "#A9A68D", "#33331F"],
 };
 
 function renderDetails(
