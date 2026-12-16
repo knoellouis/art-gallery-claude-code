@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import SpotlightPage from "./SpotlightPage";
 import type { ArtPiece } from "../types";
 
@@ -38,7 +39,8 @@ describe("SpotlightPage", () => {
         pieces={artPieces}
         isFavorite={() => false}
         onToggleFavorite={() => {}}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     expect(
@@ -55,7 +57,8 @@ describe("SpotlightPage", () => {
         pieces={artPieces}
         isFavorite={() => false}
         onToggleFavorite={() => {}}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     expect(screen.getByText("Pieter Bruegel the Elder")).toBeInTheDocument();
@@ -68,7 +71,8 @@ describe("SpotlightPage", () => {
         pieces={artPieces}
         isFavorite={() => false}
         onToggleFavorite={() => {}}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     random.mockReturnValue(0.99);
@@ -95,7 +99,8 @@ describe("SpotlightPage", () => {
         pieces={artPieces}
         isFavorite={(slug) => slug === "the-harvesters"}
         onToggleFavorite={onToggleFavorite}
-      />
+      />,
+      { wrapper: MemoryRouter }
     );
 
     const button = screen.getByRole("button", { name: "Favorite" });
@@ -103,5 +108,38 @@ describe("SpotlightPage", () => {
 
     await user.click(button);
     expect(onToggleFavorite).toHaveBeenCalledWith("the-harvesters");
+  });
+
+  it("shows the title of the spotlight piece", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />,
+      { wrapper: MemoryRouter }
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "The Harvesters" })
+    ).toBeInTheDocument();
+  });
+
+  it("links to the details page of the spotlight piece", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />,
+      { wrapper: MemoryRouter }
+    );
+
+    expect(screen.getByRole("link", { name: "View details" })).toHaveAttribute(
+      "href",
+      "/art-pieces/the-harvesters"
+    );
   });
 });
