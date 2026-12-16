@@ -214,6 +214,7 @@ main {
   padding: var(--space-5) 0;
 }
 
+.message h2,
 .message p:first-child,
 .empty-title {
   font-family: var(--font-serif);

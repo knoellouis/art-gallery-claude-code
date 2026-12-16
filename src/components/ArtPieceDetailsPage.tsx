@@ -23,7 +23,7 @@ export default function ArtPieceDetailsPage({
   if (!piece) {
     return (
       <div className="message">
-        <p>Art piece not found</p>
+        <h2>Art piece not found</h2>
         <p>This artwork isn&apos;t in the collection.</p>
         <Link className="text-link" to="/art-pieces">
           Back to the gallery

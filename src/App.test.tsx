@@ -524,4 +524,13 @@ describe("App", () => {
       screen.getByRole("link", { name: "Browse the gallery" })
     ).toHaveAttribute("href", "/art-pieces");
   });
+
+  it("makes Page not found the page heading", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/does-not-exist");
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Page not found" })
+    ).toBeInTheDocument();
+  });
 });
