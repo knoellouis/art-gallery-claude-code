@@ -37,6 +37,13 @@ The review against the skill's checklist found two gaps, fixed on this branch wi
 - **Change to existing tests (approved by the user):** with the new Page-not-found test, `sonarjs/parameterized-tests` flagged three tests of the same shape in `src/App.test.tsx`. `shows a loading message while the art pieces load`, `shows Page not found on an unknown URL` and the new test are now one `it.each`, with the same names, paths and expected texts. No assertion was dropped.
 - Four color values in `src/styles.css` that were not tokens became `--hover-tint`, `--divider` and `--hung-room`, documented in `references/design-tokens.md`. CSS only, checked in the browser.
 
+## Added after the code review
+
+- Sonar rule S6959 (bug): `getRoomColor` now gives `reduce()` an initial value. Behaviour is unchanged; the existing `getRoomColor` tests cover it.
+- Page titles are tested where the app wires them, not only in `CollectionPage`: `src/App.test.tsx` › `titles the Gallery page and counts its artworks`, `titles the Favorites page and counts the favorites`.
+- "Page not found" and "Art piece not found" are now `h2` headings (skill rule 11): `src/App.test.tsx` › `makes Page not found the page heading`; `src/components/ArtPieceDetailsPage.test.tsx` › `makes Art piece not found the page heading`.
+- **Known trade-off – Google Fonts:** `index.html` loads Spectral and Schibsted Grotesk from fonts.googleapis.com / fonts.gstatic.com, so every visitor's IP address reaches Google, and the stylesheet cannot be pinned with SRI. A German court (LG München I, 20.01.2022, 3 O 17493/20) held this breaches the GDPR without consent. Acceptable for this bootcamp project; before a real launch, self-host the two families (woff2 in `public/` with `@font-face`).
+
 ## 3. Files to change
 
 - `.claude/skills/gallery-design/**` (new) – the skill, tokens, research and contrast script.
