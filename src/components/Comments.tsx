@@ -8,6 +8,9 @@ export default function Comments({ comments }: CommentsProps) {
   return (
     <section aria-labelledby="comments-heading">
       <h3 id="comments-heading">Comments</h3>
+      {comments.length === 0 && (
+        <p className="no-comments">No comments yet. Add the first one below.</p>
+      )}
       {comments.length > 0 && (
         <ul className="comments">
           {comments.map((comment) => (

@@ -122,4 +122,25 @@ describe("ArtPieceDetailsPage", () => {
     await user.click(screen.getByRole("button", { name: "Add comment" }));
     expect(onAddComment).toHaveBeenCalledWith("the-harvesters", "So calm.");
   });
+
+  it("links back to the gallery for an unknown slug", () => {
+    renderPage("/art-pieces/does-not-exist");
+    expect(
+      screen.getByRole("link", { name: "Back to the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
+
+  it("makes Art piece not found the page heading", () => {
+    renderPage("/art-pieces/does-not-exist");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Art piece not found" })
+    ).toBeInTheDocument();
+  });
+
+  it("explains that an unknown art piece is not in the collection", () => {
+    renderPage("/art-pieces/does-not-exist");
+    expect(
+      screen.getByText("This artwork isn't in the collection.")
+    ).toBeInTheDocument();
+  });
 });

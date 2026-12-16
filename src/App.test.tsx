@@ -105,11 +105,27 @@ describe("App", () => {
     );
   });
 
-  it("shows a loading message while the art pieces load", () => {
+  it.each([
+    [
+      "shows a loading message while the art pieces load",
+      "/art-pieces",
+      "Loading art pieces…",
+    ],
+    [
+      "shows Page not found on an unknown URL",
+      "/does-not-exist",
+      "Page not found",
+    ],
+    [
+      "explains on Page not found that the address leads nowhere",
+      "/does-not-exist",
+      "There is no page at this address.",
+    ],
+  ])("%s", (_name, path, text) => {
     stubFetch(new Promise<Response>(() => {}));
-    renderApp("/art-pieces");
+    renderApp(path);
 
-    expect(screen.getByText("Loading art pieces…")).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it("shows an error message when loading fails", async () => {
@@ -152,13 +168,6 @@ describe("App", () => {
       })
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
-  });
-
-  it("shows Page not found on an unknown URL", () => {
-    stubFetch(new Promise<Response>(() => {}));
-    renderApp("/does-not-exist");
-
-    expect(screen.getByText("Page not found")).toBeInTheDocument();
   });
 
   it("shows the details of the art piece on /art-pieces/:slug", async () => {
@@ -467,4 +476,81 @@ describe("App", () => {
       expect(screen.getAllByRole("navigation")).toHaveLength(1);
     }
   );
+
+  it("shows the site name and the navigation in the header", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/");
+
+    const header = screen.getByRole("banner");
+    expect(
+      within(header).getByRole("heading", { name: "Art Gallery" })
+    ).toBeInTheDocument();
+    expect(within(header).getByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("announces loading as a status", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/art-pieces");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading art pieces…");
+  });
+
+  it("announces a loading error as an alert with a hint", async () => {
+    stubFetch(new Response(null, { status: 500 }));
+    renderApp("/art-pieces");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Could not load the art pieces.");
+    expect(alert).toHaveTextContent(
+      "Check your connection and reload the page."
+    );
+  });
+
+  it("links to the gallery from Page not found", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/does-not-exist");
+
+    expect(
+      screen.getByRole("link", { name: "Go to the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
+
+  it("explains how to add favorites when there are none", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/favorites");
+
+    expect(await screen.findByText("No favorites yet")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Browse the gallery" })
+    ).toHaveAttribute("href", "/art-pieces");
+  });
+
+  it("makes Page not found the page heading", () => {
+    stubFetch(new Promise<Response>(() => {}));
+    renderApp("/does-not-exist");
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Page not found" })
+    ).toBeInTheDocument();
+  });
+
+  it("titles the Gallery page and counts its artworks", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Gallery" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("2 artworks")).toBeInTheDocument();
+  });
+
+  it("titles the Favorites page and counts the favorites", async () => {
+    const user = userEvent.setup();
+    await markAsFavoriteAndOpenFavorites(user, "The Harvesters");
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Favorites" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 artwork")).toBeInTheDocument();
+  });
 });

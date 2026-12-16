@@ -29,6 +29,7 @@ Before reporting a change as done, run: `npm run check`, `npm run lint`, `npm ru
 - Tests use Vitest globals (`describe`, `it`, `expect`, `vi` without imports) and query by role or visible text, like a user would.
 - Test-driven: write the failing test first, then the minimal code to pass it.
 - Plans live in `docs/plans/<issue>-<slug>.md`; branches are named `feature/<issue>-<slug>`.
+- UI work (components, markup, CSS, copy) follows the `gallery-design` skill in `.claude/skills/gallery-design/`.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`).
 
 ## Off limits

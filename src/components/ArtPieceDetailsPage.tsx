@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import ArtPieceDetails from "./ArtPieceDetails";
 import type { ArtPiece, ArtPieceComment } from "../types";
 
@@ -21,7 +21,15 @@ export default function ArtPieceDetailsPage({
   const piece = pieces.find((artPiece) => artPiece.slug === slug);
 
   if (!piece) {
-    return <p>Art piece not found</p>;
+    return (
+      <div className="message">
+        <h2>Art piece not found</h2>
+        <p>This artwork isn&apos;t in the collection.</p>
+        <Link className="text-link" to="/art-pieces">
+          Back to the gallery
+        </Link>
+      </div>
+    );
   }
   return (
     <ArtPieceDetails

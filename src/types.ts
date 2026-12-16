@@ -6,6 +6,12 @@ export type ArtPiece = {
   year: string;
   genre: string;
   colors: string[];
+  dimensions?: ArtPieceDimensions;
+};
+
+export type ArtPieceDimensions = {
+  width: number;
+  height: number;
 };
 
 export type ArtPieceComment = {

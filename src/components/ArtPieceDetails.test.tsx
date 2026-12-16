@@ -111,4 +111,15 @@ describe("ArtPieceDetails", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("paints the room in the artwork's darkest color", () => {
+    renderDetails();
+
+    const image = screen.getByRole("img", {
+      name: "The Harvesters by Pieter Bruegel the Elder",
+    });
+    expect(image.closest("figure")).toHaveStyle({
+      backgroundColor: "#33331F",
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import FavoriteButton from "./FavoriteButton";
 import { getRandomArtPiece } from "../getRandomArtPiece";
 import type { ArtPiece } from "../types";
@@ -15,18 +16,33 @@ export default function SpotlightPage({
   onToggleFavorite,
 }: SpotlightPageProps) {
   const [spotlight] = useState(() => getRandomArtPiece(pieces));
+  const { slug, name, artist, year, imageSource, dimensions } = spotlight;
 
   return (
-    <article className="art-piece spotlight">
-      <img
-        src={spotlight.imageSource}
-        alt={`${spotlight.name} by ${spotlight.artist}`}
-      />
-      <p>{spotlight.artist}</p>
-      <FavoriteButton
-        isFavorite={isFavorite(spotlight.slug)}
-        onToggleFavorite={() => onToggleFavorite(spotlight.slug)}
-      />
+    <article className="spotlight">
+      <div className="spotlight-art">
+        <img
+          src={imageSource}
+          alt={`${name} by ${artist}`}
+          width={dimensions?.width}
+          height={dimensions?.height}
+          fetchPriority="high"
+        />
+      </div>
+      <div className="wall-label">
+        <div className="label-heading">
+          <h2>{name}</h2>
+          <FavoriteButton
+            isFavorite={isFavorite(slug)}
+            onToggleFavorite={() => onToggleFavorite(slug)}
+          />
+        </div>
+        <p className="artist">{artist}</p>
+        <p className="year">{year}</p>
+        <Link className="text-link" to={`/art-pieces/${slug}`}>
+          View details
+        </Link>
+      </div>
     </article>
   );
 }

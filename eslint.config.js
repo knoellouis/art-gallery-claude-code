@@ -13,5 +13,11 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.browser,
     },
+  },
+  {
+    files: [".claude/skills/**/*.mjs"],
+    languageOptions: {
+      globals: globals.node,
+    },
   }
 );

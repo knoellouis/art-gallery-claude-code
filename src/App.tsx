@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Route, Routes } from "react-router";
+import { Link, Route, Routes } from "react-router";
 import useSWR from "swr";
 import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
-import ArtPieceList from "./components/ArtPieceList";
+import CollectionPage from "./components/CollectionPage";
 import Navigation from "./components/Navigation";
 import SpotlightPage from "./components/SpotlightPage";
 import { loadArtPiecesInfo, saveArtPiecesInfo } from "./artPiecesInfoStorage";
@@ -58,18 +58,30 @@ export default function App() {
 
   function renderWithArtPieces(page: (pieces: ArtPiece[]) => ReactNode) {
     if (error) {
-      return <p>Could not load the art pieces.</p>;
+      return (
+        <div className="message" role="alert">
+          <p>Could not load the art pieces.</p>
+          <p>Check your connection and reload the page.</p>
+        </div>
+      );
     }
     if (!artPieces) {
-      return <p>Loading art pieces…</p>;
+      return (
+        <p className="message" role="status">
+          Loading art pieces…
+        </p>
+      );
     }
     return page(artPieces);
   }
 
   return (
     <>
-      <main>
+      <header className="site-header">
         <h1>Art Gallery</h1>
+        <Navigation />
+      </header>
+      <main>
         <Routes>
           <Route
             path="/"
@@ -84,10 +96,12 @@ export default function App() {
           <Route
             path="/art-pieces"
             element={renderWithArtPieces((pieces) => (
-              <ArtPieceList
+              <CollectionPage
+                title="Gallery"
                 pieces={pieces}
                 isFavorite={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                emptyState={<p>The gallery has no artworks right now.</p>}
               />
             ))}
           />
@@ -106,17 +120,37 @@ export default function App() {
           <Route
             path="/favorites"
             element={renderWithArtPieces((pieces) => (
-              <ArtPieceList
+              <CollectionPage
+                title="Favorites"
                 pieces={pieces.filter((piece) => isFavorite(piece.slug))}
                 isFavorite={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                emptyState={
+                  <>
+                    <p className="empty-title">No favorites yet</p>
+                    <p>Tap the heart on any artwork to keep it here.</p>
+                    <Link className="text-link" to="/art-pieces">
+                      Browse the gallery
+                    </Link>
+                  </>
+                }
               />
             ))}
           />
-          <Route path="*" element={<p>Page not found</p>} />
+          <Route
+            path="*"
+            element={
+              <div className="message">
+                <h2>Page not found</h2>
+                <p>There is no page at this address.</p>
+                <Link className="text-link" to="/art-pieces">
+                  Go to the gallery
+                </Link>
+              </div>
+            }
+          />
         </Routes>
       </main>
-      <Navigation />
     </>
   );
 }

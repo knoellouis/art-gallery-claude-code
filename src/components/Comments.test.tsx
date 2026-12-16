@@ -39,4 +39,12 @@ describe("Comments", () => {
       expect(time).toHaveAttribute("dateTime", comment.date);
     });
   });
+
+  it("invites the first comment when there are none", () => {
+    render(<Comments comments={[]} />);
+    expect(
+      screen.getByText("No comments yet. Add the first one below.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
 });

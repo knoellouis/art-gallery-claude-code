@@ -35,4 +35,30 @@ describe("ArtPiecePreview", () => {
     renderPreview();
     expect(screen.getByText("Vincent van Gogh")).toBeInTheDocument();
   });
+
+  it("sets width and height from the dimensions", () => {
+    render(
+      <ArtPiecePreview
+        imageSource={imageSource}
+        name="Wheat Field with Cypresses"
+        artist="Vincent van Gogh"
+        dimensions={{ width: 1920, height: 1528 }}
+      />
+    );
+
+    const image = screen.getByRole("img", {
+      name: "Wheat Field with Cypresses by Vincent van Gogh",
+    });
+    expect(image).toHaveAttribute("width", "1920");
+    expect(image).toHaveAttribute("height", "1528");
+  });
+
+  it("loads the image lazily", () => {
+    renderPreview();
+    expect(
+      screen.getByRole("img", {
+        name: "Wheat Field with Cypresses by Vincent van Gogh",
+      })
+    ).toHaveAttribute("loading", "lazy");
+  });
 });
