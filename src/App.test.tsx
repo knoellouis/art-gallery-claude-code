@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { SWRConfig } from "swr";
@@ -406,6 +406,55 @@ describe("App", () => {
       expect(
         await screen.findByText("Love the golden fields.")
       ).toBeInTheDocument();
+    });
+
+    it("keeps comments after a reload", async () => {
+      const user = userEvent.setup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces/the-harvesters");
+      await addComment(user, "Love the golden fields.");
+
+      cleanup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces/the-harvesters");
+
+      expect(
+        await screen.findByText("Love the golden fields.")
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("saved data", () => {
+    it("starts without favorites when nothing is saved", async () => {
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces");
+
+      expect(
+        await screen.findByRole("heading", { name: "The Harvesters" })
+      ).toBeInTheDocument();
+      for (const button of screen.getAllByRole("button", {
+        name: "Favorite",
+      })) {
+        expect(button).toHaveAttribute("aria-pressed", "false");
+      }
+    });
+
+    it("keeps favorites after a reload", async () => {
+      const user = userEvent.setup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces");
+      await user.click(await findFavoriteButtonInGallery("The Harvesters"));
+
+      cleanup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/favorites");
+
+      expect(
+        await findFavoriteButtonInGallery("The Harvesters")
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
+      ).not.toBeInTheDocument();
     });
   });
 
