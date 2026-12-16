@@ -48,6 +48,10 @@ nav a.active {
   list-style: none;
 }
 
+.art-list li {
+  position: relative;
+}
+
 .art-list a {
   color: inherit;
   text-decoration: none;
@@ -93,6 +97,10 @@ nav a.active {
 
 .favorite-button[aria-pressed="true"] {
   color: #d6336c;
+}
+
+.details {
+  position: relative;
 }
 
 .details img {
