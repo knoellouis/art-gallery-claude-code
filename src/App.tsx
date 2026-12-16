@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
 import ArtPieceList from "./components/ArtPieceList";
 import Navigation from "./components/Navigation";
 import SpotlightPage from "./components/SpotlightPage";
+import { loadArtPiecesInfo, saveArtPiecesInfo } from "./artPiecesInfoStorage";
 import { fetcher } from "./fetcher";
 import type { ArtPiece, ArtPieceInfo } from "./types";
 import "./styles.css";
@@ -16,7 +17,12 @@ export default function App() {
     ART_PIECES_URL,
     fetcher
   );
-  const [artPiecesInfo, setArtPiecesInfo] = useState<ArtPieceInfo[]>([]);
+  const [artPiecesInfo, setArtPiecesInfo] =
+    useState<ArtPieceInfo[]>(loadArtPiecesInfo);
+
+  useEffect(() => {
+    saveArtPiecesInfo(artPiecesInfo);
+  }, [artPiecesInfo]);
 
   function isFavorite(slug: string) {
     return artPiecesInfo.some((info) => info.slug === slug && info.isFavorite);
