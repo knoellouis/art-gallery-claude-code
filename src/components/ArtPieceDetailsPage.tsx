@@ -4,10 +4,14 @@ import type { ArtPiece } from "../types";
 
 type ArtPieceDetailsPageProps = {
   pieces: ArtPiece[];
+  isFavorite: (slug: string) => boolean;
+  onToggleFavorite: (slug: string) => void;
 };
 
 export default function ArtPieceDetailsPage({
   pieces,
+  isFavorite,
+  onToggleFavorite,
 }: ArtPieceDetailsPageProps) {
   const { slug } = useParams();
   const piece = pieces.find((artPiece) => artPiece.slug === slug);
@@ -15,5 +19,11 @@ export default function ArtPieceDetailsPage({
   if (!piece) {
     return <p>Art piece not found</p>;
   }
-  return <ArtPieceDetails piece={piece} />;
+  return (
+    <ArtPieceDetails
+      piece={piece}
+      isFavorite={isFavorite(piece.slug)}
+      onToggleFavorite={() => onToggleFavorite(piece.slug)}
+    />
+  );
 }

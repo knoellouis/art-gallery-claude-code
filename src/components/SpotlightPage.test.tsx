@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import SpotlightPage from "./SpotlightPage";
 import type { ArtPiece } from "../types";
 
@@ -30,7 +31,13 @@ describe("SpotlightPage", () => {
 
   it("shows the image of the selected art piece", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
-    render(<SpotlightPage pieces={artPieces} />);
+    render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />
+    );
 
     expect(
       screen.getByRole("img", {
@@ -41,21 +48,58 @@ describe("SpotlightPage", () => {
 
   it("shows the artist's name of the selected art piece", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
-    render(<SpotlightPage pieces={artPieces} />);
+    render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />
+    );
 
     expect(screen.getByText("Pieter Bruegel the Elder")).toBeInTheDocument();
   });
 
   it("keeps the same art piece when it re-renders", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0);
-    const { rerender } = render(<SpotlightPage pieces={artPieces} />);
+    const { rerender } = render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />
+    );
 
     random.mockReturnValue(0.99);
-    rerender(<SpotlightPage pieces={artPieces} />);
+    rerender(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={() => false}
+        onToggleFavorite={() => {}}
+      />
+    );
 
     expect(screen.getByText("Vincent van Gogh")).toBeInTheDocument();
     expect(
       screen.queryByText("Pieter Bruegel the Elder")
     ).not.toBeInTheDocument();
+  });
+
+  it("shows a favorite button for the spotlight piece", async () => {
+    const user = userEvent.setup();
+    const onToggleFavorite = vi.fn();
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    render(
+      <SpotlightPage
+        pieces={artPieces}
+        isFavorite={(slug) => slug === "the-harvesters"}
+        onToggleFavorite={onToggleFavorite}
+      />
+    );
+
+    const button = screen.getByRole("button", { name: "Favorite" });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(button);
+    expect(onToggleFavorite).toHaveBeenCalledWith("the-harvesters");
   });
 });

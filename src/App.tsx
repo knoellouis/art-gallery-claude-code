@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
@@ -6,7 +6,7 @@ import ArtPieceList from "./components/ArtPieceList";
 import Navigation from "./components/Navigation";
 import SpotlightPage from "./components/SpotlightPage";
 import { fetcher } from "./fetcher";
-import type { ArtPiece } from "./types";
+import type { ArtPiece, ArtPieceInfo } from "./types";
 import "./styles.css";
 
 const ART_PIECES_URL = "https://example-apis.vercel.app/api/art";
@@ -16,6 +16,22 @@ export default function App() {
     ART_PIECES_URL,
     fetcher
   );
+  const [artPiecesInfo, setArtPiecesInfo] = useState<ArtPieceInfo[]>([]);
+
+  function isFavorite(slug: string) {
+    return artPiecesInfo.some((info) => info.slug === slug && info.isFavorite);
+  }
+
+  function toggleFavorite(slug: string) {
+    setArtPiecesInfo((infos) => {
+      if (!infos.some((info) => info.slug === slug)) {
+        return [...infos, { slug, isFavorite: true }];
+      }
+      return infos.map((info) =>
+        info.slug === slug ? { ...info, isFavorite: !info.isFavorite } : info
+      );
+    });
+  }
 
   function renderWithArtPieces(page: (pieces: ArtPiece[]) => ReactNode) {
     if (error) {
@@ -35,19 +51,31 @@ export default function App() {
           <Route
             path="/"
             element={renderWithArtPieces((pieces) => (
-              <SpotlightPage pieces={pieces} />
+              <SpotlightPage
+                pieces={pieces}
+                isFavorite={isFavorite}
+                onToggleFavorite={toggleFavorite}
+              />
             ))}
           />
           <Route
             path="/art-pieces"
             element={renderWithArtPieces((pieces) => (
-              <ArtPieceList pieces={pieces} />
+              <ArtPieceList
+                pieces={pieces}
+                isFavorite={isFavorite}
+                onToggleFavorite={toggleFavorite}
+              />
             ))}
           />
           <Route
             path="/art-pieces/:slug"
             element={renderWithArtPieces((pieces) => (
-              <ArtPieceDetailsPage pieces={pieces} />
+              <ArtPieceDetailsPage
+                pieces={pieces}
+                isFavorite={isFavorite}
+                onToggleFavorite={toggleFavorite}
+              />
             ))}
           />
           <Route path="*" element={<p>Page not found</p>} />

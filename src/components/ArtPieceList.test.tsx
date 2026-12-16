@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import ArtPieceList from "./ArtPieceList";
 import type { ArtPiece } from "../types";
@@ -28,7 +29,11 @@ describe("ArtPieceList", () => {
   it("renders one list item per art piece", () => {
     render(
       <MemoryRouter>
-        <ArtPieceList pieces={artPieces} />
+        <ArtPieceList
+          pieces={artPieces}
+          isFavorite={() => false}
+          onToggleFavorite={() => {}}
+        />
       </MemoryRouter>
     );
 
@@ -47,7 +52,11 @@ describe("ArtPieceList", () => {
   it("links each art piece to its details page", () => {
     render(
       <MemoryRouter>
-        <ArtPieceList pieces={artPieces} />
+        <ArtPieceList
+          pieces={artPieces}
+          isFavorite={() => false}
+          onToggleFavorite={() => {}}
+        />
       </MemoryRouter>
     );
 
@@ -60,5 +69,35 @@ describe("ArtPieceList", () => {
       "href",
       "/art-pieces/the-harvesters"
     );
+  });
+
+  it("shows a favorite button for each art piece", async () => {
+    const user = userEvent.setup();
+    const onToggleFavorite = vi.fn();
+    render(
+      <MemoryRouter>
+        <ArtPieceList
+          pieces={artPieces}
+          isFavorite={(slug) => slug === "the-harvesters"}
+          onToggleFavorite={onToggleFavorite}
+        />
+      </MemoryRouter>
+    );
+
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    const firstButton = within(items[0]).getByRole("button", {
+      name: "Favorite",
+    });
+    const secondButton = within(items[1]).getByRole("button", {
+      name: "Favorite",
+    });
+    expect(firstButton).toHaveAttribute("aria-pressed", "false");
+    expect(secondButton).toHaveAttribute("aria-pressed", "true");
+    expect(within(items[0]).getByRole("link")).not.toContainElement(
+      firstButton
+    );
+
+    await user.click(firstButton);
+    expect(onToggleFavorite).toHaveBeenCalledWith("wheat-field-with-cypresses");
   });
 });

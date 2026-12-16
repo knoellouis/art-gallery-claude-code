@@ -42,6 +42,15 @@ function renderApp(path: string) {
   );
 }
 
+async function findFavoriteButtonInGallery(title: string) {
+  const heading = await screen.findByRole("heading", { name: title });
+  const item = heading.closest("li");
+  if (!item) {
+    throw new Error(`No list item for ${title}`);
+  }
+  return within(item).getByRole("button", { name: "Favorite" });
+}
+
 describe("App", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -181,6 +190,59 @@ describe("App", () => {
     renderApp("/art-pieces/does-not-exist");
 
     expect(await screen.findByText("Art piece not found")).toBeInTheDocument();
+  });
+
+  it("marks an art piece as favorite after clicking its favorite button", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    await user.click(await findFavoriteButtonInGallery("The Harvesters"));
+
+    expect(await findFavoriteButtonInGallery("The Harvesters")).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    expect(
+      await findFavoriteButtonInGallery("Wheat Field with Cypresses")
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("list")).toBeInTheDocument();
+  });
+
+  it("removes an art piece from the favorites after clicking its favorite button again", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    await user.click(
+      await findFavoriteButtonInGallery("Wheat Field with Cypresses")
+    );
+    await user.click(await findFavoriteButtonInGallery("The Harvesters"));
+    await user.click(await findFavoriteButtonInGallery("The Harvesters"));
+
+    expect(await findFavoriteButtonInGallery("The Harvesters")).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    );
+    expect(
+      await findFavoriteButtonInGallery("Wheat Field with Cypresses")
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the favorite status on the details page", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    await user.click(await findFavoriteButtonInGallery("The Harvesters"));
+    await user.click(screen.getByRole("heading", { name: "The Harvesters" }));
+
+    expect(await screen.findByText("1565")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Favorite" });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "false");
   });
 
   it.each(["/", "/art-pieces", "/does-not-exist"])(
