@@ -14,11 +14,11 @@ Add `.github/workflows/ci.yml` with one job `ci` that runs on every pull request
 
 A GitHub Actions workflow cannot be tested with Vitest, so each criterion is checked by reading the workflow and by the real run on GitHub.
 
-| # | Criterion | Proof |
-|---|-----------|-------|
-| 1 | `ci.yml` runs on every pull request and every push to `main` | Not a Vitest test. `on:` has `pull_request` (no branch filter) and `push: branches: [main]`; after `/open-pr`, `gh pr checks` shows a `ci` run for the PR's commit |
-| 2 | Job `ci` runs `npm ci`, `check`, `lint`, `test:run`, `build` | Not a Vitest test. The job id is `ci` and it has these five steps in this order; the GitHub run log shows each step passing (`gh run view --log` or the Actions tab) |
-| 3 | Check `ci` is green in this issue's PR | Not a Vitest test. After `/open-pr`, `gh pr checks <pr>` shows `ci` as pass. This can only be proven after pushing, so `/tdd-feature` proves it locally by running the same five commands (all exit 0) and `/open-pr` confirms the green check |
+| #   | Criterion                                                    | Proof                                                                                                                                                                                                                                          |
+| --- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `ci.yml` runs on every pull request and every push to `main` | Not a Vitest test. `on:` has `pull_request` (no branch filter) and `push: branches: [main]`; after `/open-pr`, `gh pr checks` shows a `ci` run for the PR's commit                                                                             |
+| 2   | Job `ci` runs `npm ci`, `check`, `lint`, `test:run`, `build` | Not a Vitest test. The job id is `ci` and it has these five steps in this order; the GitHub run log shows each step passing (`gh run view --log` or the Actions tab)                                                                           |
+| 3   | Check `ci` is green in this issue's PR                       | Not a Vitest test. After `/open-pr`, `gh pr checks <pr>` shows `ci` as pass. This can only be proven after pushing, so `/tdd-feature` proves it locally by running the same five commands (all exit 0) and `/open-pr` confirms the green check |
 
 ## 3. Files to change
 
