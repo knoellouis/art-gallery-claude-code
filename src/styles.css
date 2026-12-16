@@ -33,6 +33,9 @@
   --nav-height: 3.5rem;
   --frame-height: 14rem;
   --hung: 0 1px 2px #0002, 0 8px 18px -10px #0006;
+  --hung-room: 0 2px 4px #0004, 0 24px 48px -24px #000a;
+  --hover-tint: #1c1e2112;
+  --divider: #1c1e2126;
 }
 
 @media (min-width: 48rem) {
@@ -239,7 +242,7 @@ main {
 }
 
 .favorite-button:hover {
-  background: #1c1e2112;
+  background: var(--hover-tint);
 }
 
 .favorite-button[aria-pressed="true"] {
@@ -401,9 +404,7 @@ main {
   max-width: 100%;
   height: auto;
   max-height: 75vh;
-  box-shadow:
-    0 2px 4px #0004,
-    0 24px 48px -24px #000a;
+  box-shadow: var(--hung-room);
 }
 
 .details-body {
@@ -477,7 +478,7 @@ main {
 .comments li {
   max-width: 65ch;
   padding: var(--space-3) 0;
-  border-bottom: 1px solid #1c1e2126;
+  border-bottom: 1px solid var(--divider);
 }
 
 .comments time {
