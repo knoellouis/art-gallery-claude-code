@@ -1,6 +1,6 @@
-# Plan: #14 Gallery design – "the art sets the room"
+# Plan: #27 Gallery design – "the art sets the room"
 
-Issue: not yet on GitHub. Create it from this plan, or reference this file in the PR.
+Issue: https://github.com/knoellouis/art-gallery-claude-code/issues/27
 
 ## Context
 
