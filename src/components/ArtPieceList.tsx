@@ -23,6 +23,7 @@ export default function ArtPieceList({
               imageSource={piece.imageSource}
               name={piece.name}
               artist={piece.artist}
+              dimensions={piece.dimensions}
             />
           </Link>
           <FavoriteButton
