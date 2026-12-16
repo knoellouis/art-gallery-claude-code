@@ -40,6 +40,7 @@ function renderApp(path: string) {
 describe("App", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("renders the Art Gallery heading", () => {
@@ -47,6 +48,18 @@ describe("App", () => {
     renderApp("/");
     expect(
       screen.getByRole("heading", { name: "Art Gallery" })
+    ).toBeInTheDocument();
+  });
+
+  it("shows the spotlight on /", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    stubFetch(Response.json(artPieces));
+    renderApp("/");
+
+    expect(
+      await screen.findByRole("img", {
+        name: "Wheat Field with Cypresses by Vincent van Gogh",
+      })
     ).toBeInTheDocument();
   });
 
