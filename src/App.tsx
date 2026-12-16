@@ -22,15 +22,32 @@ export default function App() {
     return artPiecesInfo.some((info) => info.slug === slug && info.isFavorite);
   }
 
-  function toggleFavorite(slug: string) {
+  function getComments(slug: string) {
+    return artPiecesInfo.find((info) => info.slug === slug)?.comments ?? [];
+  }
+
+  function updateInfo(
+    slug: string,
+    change: (info: ArtPieceInfo) => ArtPieceInfo
+  ) {
     setArtPiecesInfo((infos) => {
       if (!infos.some((info) => info.slug === slug)) {
-        return [...infos, { slug, isFavorite: true }];
+        return [...infos, change({ slug, isFavorite: false, comments: [] })];
       }
-      return infos.map((info) =>
-        info.slug === slug ? { ...info, isFavorite: !info.isFavorite } : info
-      );
+      return infos.map((info) => (info.slug === slug ? change(info) : info));
     });
+  }
+
+  function toggleFavorite(slug: string) {
+    updateInfo(slug, (info) => ({ ...info, isFavorite: !info.isFavorite }));
+  }
+
+  function addComment(slug: string, text: string) {
+    const comment = { text, date: new Date().toISOString() };
+    updateInfo(slug, (info) => ({
+      ...info,
+      comments: [...info.comments, comment],
+    }));
   }
 
   function renderWithArtPieces(page: (pieces: ArtPiece[]) => ReactNode) {
@@ -75,6 +92,8 @@ export default function App() {
                 pieces={pieces}
                 isFavorite={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                getComments={getComments}
+                onAddComment={addComment}
               />
             ))}
           />

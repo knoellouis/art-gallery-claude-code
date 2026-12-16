@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import ArtPieceDetails from "./ArtPieceDetails";
-import type { ArtPiece } from "../types";
+import type { ArtPiece, ArtPieceComment } from "../types";
 
 const piece: ArtPiece = {
   slug: "the-harvesters",
@@ -13,13 +13,20 @@ const piece: ArtPiece = {
   genre: "Northern Renaissance",
 };
 
-function renderDetails(isFavorite = false, onToggleFavorite = () => {}) {
+function renderDetails(
+  isFavorite = false,
+  onToggleFavorite = () => {},
+  comments: ArtPieceComment[] = [],
+  onSubmitComment: (text: string) => void = () => {}
+) {
   render(
     <MemoryRouter>
       <ArtPieceDetails
         piece={piece}
         isFavorite={isFavorite}
         onToggleFavorite={onToggleFavorite}
+        comments={comments}
+        onSubmitComment={onSubmitComment}
       />
     </MemoryRouter>
   );
@@ -68,5 +75,28 @@ describe("ArtPieceDetails", () => {
 
     await user.click(button);
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the comments section and the comment form", async () => {
+    const user = userEvent.setup();
+    const onSubmitComment = vi.fn();
+    renderDetails(
+      false,
+      () => {},
+      [{ text: "Love the golden fields.", date: "2026-03-14T09:30:00.000Z" }],
+      onSubmitComment
+    );
+
+    const section = screen.getByRole("region", { name: "Comments" });
+    expect(
+      within(section).getByText("Love the golden fields.")
+    ).toBeInTheDocument();
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Comment" }),
+      "So calm."
+    );
+    await user.click(screen.getByRole("button", { name: "Add comment" }));
+    expect(onSubmitComment).toHaveBeenCalledWith("So calm.");
   });
 });

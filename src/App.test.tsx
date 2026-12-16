@@ -320,6 +320,78 @@ describe("App", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
+  describe("comments", () => {
+    const now = "2026-03-14T09:30:00.000Z";
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function addComment(
+      user: ReturnType<typeof userEvent.setup>,
+      text: string
+    ) {
+      await user.type(
+        await screen.findByRole("textbox", { name: "Comment" }),
+        text
+      );
+      await user.click(screen.getByRole("button", { name: "Add comment" }));
+    }
+
+    it("adds a comment to the art piece on its details page", async () => {
+      const user = userEvent.setup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces/the-harvesters");
+
+      await addComment(user, "Love the golden fields.");
+
+      const section = screen.getByRole("region", { name: "Comments" });
+      expect(
+        within(section).getByText("Love the golden fields.")
+      ).toBeInTheDocument();
+      expect(
+        within(section).getByText(new Date(now).toLocaleString())
+      ).toBeInTheDocument();
+    });
+
+    it("adds a comment only to this art piece", async () => {
+      const user = userEvent.setup();
+      stubFetch(Response.json(artPieces));
+      renderApp("/art-pieces/the-harvesters");
+
+      await addComment(user, "Love the golden fields.");
+      await user.click(
+        screen.getByRole("link", { name: "Back to the gallery" })
+      );
+      await user.click(
+        await screen.findByRole("heading", {
+          name: "Wheat Field with Cypresses",
+        })
+      );
+
+      expect(await screen.findByText("1889")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Love the golden fields.")
+      ).not.toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole("link", { name: "Back to the gallery" })
+      );
+      await user.click(
+        await screen.findByRole("heading", { name: "The Harvesters" })
+      );
+
+      expect(
+        await screen.findByText("Love the golden fields.")
+      ).toBeInTheDocument();
+    });
+  });
+
   it.each(["/", "/art-pieces", "/does-not-exist"])(
     "shows the navigation once on every page (%s)",
     (path) => {

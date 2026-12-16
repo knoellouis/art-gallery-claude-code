@@ -1,17 +1,21 @@
 import { useParams } from "react-router";
 import ArtPieceDetails from "./ArtPieceDetails";
-import type { ArtPiece } from "../types";
+import type { ArtPiece, ArtPieceComment } from "../types";
 
 type ArtPieceDetailsPageProps = {
   pieces: ArtPiece[];
   isFavorite: (slug: string) => boolean;
   onToggleFavorite: (slug: string) => void;
+  getComments: (slug: string) => ArtPieceComment[];
+  onAddComment: (slug: string, text: string) => void;
 };
 
 export default function ArtPieceDetailsPage({
   pieces,
   isFavorite,
   onToggleFavorite,
+  getComments,
+  onAddComment,
 }: ArtPieceDetailsPageProps) {
   const { slug } = useParams();
   const piece = pieces.find((artPiece) => artPiece.slug === slug);
@@ -24,6 +28,8 @@ export default function ArtPieceDetailsPage({
       piece={piece}
       isFavorite={isFavorite(piece.slug)}
       onToggleFavorite={() => onToggleFavorite(piece.slug)}
+      comments={getComments(piece.slug)}
+      onSubmitComment={(text) => onAddComment(piece.slug, text)}
     />
   );
 }
