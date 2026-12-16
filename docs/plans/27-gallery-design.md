@@ -29,6 +29,14 @@ Restyle the app with the gallery-design tokens: a plaster wall, Spectral + Schib
 
 `SpotlightPage.test.tsx` renders the page without a router. Criterion 6 adds a `Link`, so the existing `render(...)` calls get wrapped in `<MemoryRouter>`. **Only the wrapper changes**: no assertion, query or test name changes.
 
+## Added after the design review
+
+The review against the skill's checklist found two gaps, fixed on this branch with the user's approval:
+
+- Not-found pages also explain what happened, as the tokens doc asks for states: `src/App.test.tsx` › `explains on Page not found that the address leads nowhere`; `src/components/ArtPieceDetailsPage.test.tsx` › `explains that an unknown art piece is not in the collection`.
+- **Change to existing tests (approved by the user):** with the new Page-not-found test, `sonarjs/parameterized-tests` flagged three tests of the same shape in `src/App.test.tsx`. `shows a loading message while the art pieces load`, `shows Page not found on an unknown URL` and the new test are now one `it.each`, with the same names, paths and expected texts. No assertion was dropped.
+- Four color values in `src/styles.css` that were not tokens became `--hover-tint`, `--divider` and `--hung-room`, documented in `references/design-tokens.md`. CSS only, checked in the browser.
+
 ## 3. Files to change
 
 - `.claude/skills/gallery-design/**` (new) – the skill, tokens, research and contrast script.
