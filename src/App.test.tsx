@@ -14,6 +14,7 @@ const artPieces: ArtPiece[] = [
       "https://example-apis.vercel.app/assets/art/wheat-field-with-cypresses.jpg",
     year: "1889",
     genre: "Post-Impressionism",
+    colors: ["#37412E", "#8D7332", "#838665", "#718F98", "#9DA59E"],
   },
   {
     slug: "the-harvesters",
@@ -23,6 +24,7 @@ const artPieces: ArtPiece[] = [
       "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
     year: "1565",
     genre: "Northern Renaissance",
+    colors: ["#5C5531", "#C2A457", "#8A7A49", "#A9A68D", "#33331F"],
   },
 ];
 
@@ -179,7 +181,9 @@ describe("App", () => {
     );
 
     expect(await screen.findByText("1565")).toBeInTheDocument();
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
+    ).not.toBeInTheDocument();
   });
 
   it("shows the gallery after clicking back on the details page", async () => {
@@ -318,6 +322,19 @@ describe("App", () => {
     expect(
       within(item).getByRole("button", { name: "Favorite" })
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the color palette on the details page", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces/the-harvesters");
+
+    const palette = await screen.findByRole("region", {
+      name: "Color palette",
+    });
+    const swatches = within(palette).getAllByRole("listitem");
+    expect(swatches.map((swatch) => swatch.getAttribute("aria-label"))).toEqual(
+      artPieces[1].colors
+    );
   });
 
   describe("comments", () => {

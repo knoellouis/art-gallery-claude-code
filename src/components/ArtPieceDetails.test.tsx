@@ -11,6 +11,7 @@ const piece: ArtPiece = {
   imageSource: "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
   year: "1565",
   genre: "Northern Renaissance",
+  colors: ["#5C5531", "#C2A457", "#8A7A49", "#A9A68D", "#33331F"],
 };
 
 function renderDetails(
@@ -98,5 +99,16 @@ describe("ArtPieceDetails", () => {
     );
     await user.click(screen.getByRole("button", { name: "Add comment" }));
     expect(onSubmitComment).toHaveBeenCalledWith("So calm.");
+  });
+
+  it("shows the color palette of the art piece", () => {
+    renderDetails();
+
+    const palette = screen.getByRole("region", { name: "Color palette" });
+    piece.colors.forEach((color) => {
+      expect(
+        within(palette).getByRole("listitem", { name: color })
+      ).toBeInTheDocument();
+    });
   });
 });

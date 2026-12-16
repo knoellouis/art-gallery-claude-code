@@ -9,6 +9,7 @@ function artPiece(slug: string): ArtPiece {
     imageSource: `https://example.com/${slug}.jpg`,
     year: "2000",
     genre: `Genre of ${slug}`,
+    colors: ["#37412E", "#8D7332"],
   };
 }
 

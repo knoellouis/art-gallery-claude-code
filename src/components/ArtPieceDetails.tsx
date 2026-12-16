@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import ColorPalette from "./ColorPalette";
 import CommentForm from "./CommentForm";
 import Comments from "./Comments";
 import FavoriteButton from "./FavoriteButton";
@@ -19,7 +20,7 @@ export default function ArtPieceDetails({
   comments,
   onSubmitComment,
 }: ArtPieceDetailsProps) {
-  const { name, artist, imageSource, year, genre } = piece;
+  const { name, artist, imageSource, year, genre, colors } = piece;
 
   return (
     <article className="details">
@@ -37,6 +38,7 @@ export default function ArtPieceDetails({
         <dt>Genre</dt>
         <dd>{genre}</dd>
       </dl>
+      <ColorPalette colors={colors} />
       <Comments comments={comments} />
       <CommentForm onSubmitComment={onSubmitComment} />
       <Link to="/art-pieces">Back to the gallery</Link>
