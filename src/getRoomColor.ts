@@ -41,8 +41,10 @@ export function getRoomColor(colors: string[]) {
   if (colors.length === 0) {
     return FALLBACK_ROOM;
   }
-  let room = colors.reduce((darkest, color) =>
-    luminance(color) < luminance(darkest) ? color : darkest
+  let room = colors.reduce(
+    (darkest, color) =>
+      luminance(color) < luminance(darkest) ? color : darkest,
+    colors[0]
   );
   while (contrastRatio(room, ROOM_INK) < MIN_CONTRAST) {
     room = toHex(toChannels(room).map((channel) => channel * 0.9));
