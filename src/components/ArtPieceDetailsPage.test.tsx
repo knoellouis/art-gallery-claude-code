@@ -129,4 +129,11 @@ describe("ArtPieceDetailsPage", () => {
       screen.getByRole("link", { name: "Back to the gallery" })
     ).toHaveAttribute("href", "/art-pieces");
   });
+
+  it("explains that an unknown art piece is not in the collection", () => {
+    renderPage("/art-pieces/does-not-exist");
+    expect(
+      screen.getByText("This artwork isn't in the collection.")
+    ).toBeInTheDocument();
+  });
 });

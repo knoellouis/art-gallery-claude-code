@@ -105,11 +105,27 @@ describe("App", () => {
     );
   });
 
-  it("shows a loading message while the art pieces load", () => {
+  it.each([
+    [
+      "shows a loading message while the art pieces load",
+      "/art-pieces",
+      "Loading art pieces…",
+    ],
+    [
+      "shows Page not found on an unknown URL",
+      "/does-not-exist",
+      "Page not found",
+    ],
+    [
+      "explains on Page not found that the address leads nowhere",
+      "/does-not-exist",
+      "There is no page at this address.",
+    ],
+  ])("%s", (_name, path, text) => {
     stubFetch(new Promise<Response>(() => {}));
-    renderApp("/art-pieces");
+    renderApp(path);
 
-    expect(screen.getByText("Loading art pieces…")).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it("shows an error message when loading fails", async () => {
@@ -152,13 +168,6 @@ describe("App", () => {
       })
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
-  });
-
-  it("shows Page not found on an unknown URL", () => {
-    stubFetch(new Promise<Response>(() => {}));
-    renderApp("/does-not-exist");
-
-    expect(screen.getByText("Page not found")).toBeInTheDocument();
   });
 
   it("shows the details of the art piece on /art-pieces/:slug", async () => {

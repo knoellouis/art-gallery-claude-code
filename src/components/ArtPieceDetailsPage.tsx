@@ -24,6 +24,7 @@ export default function ArtPieceDetailsPage({
     return (
       <div className="message">
         <p>Art piece not found</p>
+        <p>This artwork isn&apos;t in the collection.</p>
         <Link className="text-link" to="/art-pieces">
           Back to the gallery
         </Link>

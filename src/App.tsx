@@ -142,6 +142,7 @@ export default function App() {
             element={
               <div className="message">
                 <p>Page not found</p>
+                <p>There is no page at this address.</p>
                 <Link className="text-link" to="/art-pieces">
                   Go to the gallery
                 </Link>
