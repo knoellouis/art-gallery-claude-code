@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { SWRConfig } from "swr";
@@ -12,6 +12,8 @@ const artPieces: ArtPiece[] = [
     name: "Wheat Field with Cypresses",
     imageSource:
       "https://example-apis.vercel.app/assets/art/wheat-field-with-cypresses.jpg",
+    year: "1889",
+    genre: "Post-Impressionism",
   },
   {
     slug: "the-harvesters",
@@ -19,6 +21,8 @@ const artPieces: ArtPiece[] = [
     name: "The Harvesters",
     imageSource:
       "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
+    year: "1565",
+    genre: "Northern Renaissance",
   },
 ];
 
@@ -133,6 +137,50 @@ describe("App", () => {
     renderApp("/does-not-exist");
 
     expect(screen.getByText("Page not found")).toBeInTheDocument();
+  });
+
+  it("shows the details of the art piece on /art-pieces/:slug", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces/the-harvesters");
+
+    expect(
+      await screen.findByRole("heading", { name: "The Harvesters" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Northern Renaissance")).toBeInTheDocument();
+  });
+
+  it("shows the details page after clicking an art piece in the gallery", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces");
+
+    await user.click(
+      await screen.findByRole("heading", { name: "The Harvesters" })
+    );
+
+    expect(await screen.findByText("1565")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("shows the gallery after clicking back on the details page", async () => {
+    const user = userEvent.setup();
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces/the-harvesters");
+
+    await user.click(
+      await screen.findByRole("link", { name: "Back to the gallery" })
+    );
+
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(screen.queryByText("1565")).not.toBeInTheDocument();
+  });
+
+  it("shows Art piece not found for an unknown slug", async () => {
+    stubFetch(Response.json(artPieces));
+    renderApp("/art-pieces/does-not-exist");
+
+    expect(await screen.findByText("Art piece not found")).toBeInTheDocument();
   });
 
   it.each(["/", "/art-pieces", "/does-not-exist"])(

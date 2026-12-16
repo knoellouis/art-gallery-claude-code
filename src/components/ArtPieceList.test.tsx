@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import ArtPieceList from "./ArtPieceList";
 import type { ArtPiece } from "../types";
 
@@ -9,6 +10,8 @@ const artPieces: ArtPiece[] = [
     name: "Wheat Field with Cypresses",
     imageSource:
       "https://example-apis.vercel.app/assets/art/wheat-field-with-cypresses.jpg",
+    year: "1889",
+    genre: "Post-Impressionism",
   },
   {
     slug: "the-harvesters",
@@ -16,12 +19,18 @@ const artPieces: ArtPiece[] = [
     name: "The Harvesters",
     imageSource:
       "https://example-apis.vercel.app/assets/art/the-harvesters.jpg",
+    year: "1565",
+    genre: "Northern Renaissance",
   },
 ];
 
 describe("ArtPieceList", () => {
   it("renders one list item per art piece", () => {
-    render(<ArtPieceList pieces={artPieces} />);
+    render(
+      <MemoryRouter>
+        <ArtPieceList pieces={artPieces} />
+      </MemoryRouter>
+    );
 
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(items).toHaveLength(2);
@@ -33,5 +42,23 @@ describe("ArtPieceList", () => {
     expect(
       within(items[1]).getByRole("heading", { name: "The Harvesters" })
     ).toBeInTheDocument();
+  });
+
+  it("links each art piece to its details page", () => {
+    render(
+      <MemoryRouter>
+        <ArtPieceList pieces={artPieces} />
+      </MemoryRouter>
+    );
+
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(within(items[0]).getByRole("link")).toHaveAttribute(
+      "href",
+      "/art-pieces/wheat-field-with-cypresses"
+    );
+    expect(within(items[1]).getByRole("link")).toHaveAttribute(
+      "href",
+      "/art-pieces/the-harvesters"
+    );
   });
 });
