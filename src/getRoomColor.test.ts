@@ -17,4 +17,12 @@ describe("getRoomColor", () => {
   it("falls back to ink for an empty palette", () => {
     expect(getRoomColor([])).toBe("#1C1E21");
   });
+
+  it("keeps a near-black palette color as the room", () => {
+    expect(getRoomColor(["#8A7A49", "#050505"])).toBe("#050505");
+  });
+
+  it("measures black on white at the maximum 21:1", () => {
+    expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 2);
+  });
 });
