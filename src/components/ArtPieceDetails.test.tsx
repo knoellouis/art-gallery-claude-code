@@ -122,4 +122,24 @@ describe("ArtPieceDetails", () => {
       backgroundColor: "#33331F",
     });
   });
+
+  it("sets width and height from the dimensions", () => {
+    render(
+      <MemoryRouter>
+        <ArtPieceDetails
+          piece={{ ...piece, dimensions: { width: 1920, height: 1415 } }}
+          isFavorite={false}
+          onToggleFavorite={() => {}}
+          comments={[]}
+          onSubmitComment={() => {}}
+        />
+      </MemoryRouter>
+    );
+
+    const image = screen.getByRole("img", {
+      name: "The Harvesters by Pieter Bruegel the Elder",
+    });
+    expect(image).toHaveAttribute("width", "1920");
+    expect(image).toHaveAttribute("height", "1415");
+  });
 });
